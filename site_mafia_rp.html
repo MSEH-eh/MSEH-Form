@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Organização RP - Recrutamento</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Roboto&display=swap" rel="stylesheet">
+
+<style>
+body {
+  margin: 0;
+  font-family: 'Roboto', sans-serif;
+  background: linear-gradient(135deg, #0a0a0a, #1a0000);
+  color: white;
+}
+
+header {
+  text-align: center;
+  padding: 40px 20px;
+  font-family: 'Cinzel', serif;
+}
+
+header h1 {
+  font-size: 32px;
+  letter-spacing: 3px;
+}
+
+.container {
+  max-width: 500px;
+  margin: auto;
+  background: rgba(0,0,0,0.8);
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 0 30px rgba(255,0,0,0.2);
+}
+
+input, textarea, select {
+  width: 100%;
+  margin: 10px 0;
+  padding: 10px;
+  border-radius: 6px;
+  border: none;
+}
+
+button {
+  width: 100%;
+  padding: 12px;
+  background: darkred;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+button:hover {
+  background: red;
+}
+
+.hidden {
+  display: none;
+}
+
+.dashboard {
+  max-width: 700px;
+  margin: auto;
+  padding: 20px;
+}
+
+.card {
+  background: #111;
+  margin: 10px 0;
+  padding: 15px;
+  border-radius: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>RECRUTAMENTO CONFIDENCIAL</h1>
+  <p>Apenas os dignos serão aceitos</p>
+</header>
+
+<div class="container" id="formPage">
+  <form id="formulario">
+
+    <input type="text" placeholder="Nome no jogo" id="nome" required>
+    <input type="text" placeholder="ID do jogador" id="id" required>
+    <input type="number" placeholder="Idade" id="idade" required>
+
+    <select id="exp">
+      <option>Iniciante</option>
+      <option>Intermediário</option>
+      <option>Avançado</option>
+    </select>
+
+    <textarea placeholder="Por que quer entrar?" id="motivo"></textarea>
+    <textarea placeholder="Experiência em organizações" id="hist"></textarea>
+
+    <button type="submit">Enviar</button>
+  </form>
+</div>
+
+<div class="dashboard hidden" id="painel">
+  <h2>Painel da Organização</h2>
+  <div id="lista"></div>
+</div>
+
+<script>
+const form = document.getElementById('formulario');
+const lista = document.getElementById('lista');
+
+let dados = JSON.parse(localStorage.getItem('candidatos')) || [];
+
+function render() {
+  lista.innerHTML = '';
+  dados.forEach((c, i) => {
+    lista.innerHTML += `
+      <div class="card">
+        <strong>${c.nome}</strong><br>
+        ID: ${c.id}<br>
+        Exp: ${c.exp}<br>
+        <button onclick="aprovar(${i})">Aprovar</button>
+        <button onclick="reprovar(${i})">Reprovar</button>
+      </div>
+    `;
+  });
+}
+
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+
+  const candidato = {
+    nome: document.getElementById('nome').value,
+    id: document.getElementById('id').value,
+    idade: document.getElementById('idade').value,
+    exp: document.getElementById('exp').value
+  };
+
+  dados.push(candidato);
+  localStorage.setItem('candidatos', JSON.stringify(dados));
+
+  alert('Inscrição enviada. Aguarde avaliação.');
+  form.reset();
+});
+
+function aprovar(i) {
+  alert(dados[i].nome + ' aprovado');
+  dados.splice(i,1);
+  localStorage.setItem('candidatos', JSON.stringify(dados));
+  render();
+}
+
+function reprovar(i) {
+  alert(dados[i].nome + ' reprovado');
+  dados.splice(i,1);
+  localStorage.setItem('candidatos', JSON.stringify(dados));
+  render();
+}
+
+render();
+</script>
+
+</body>
+</html>
